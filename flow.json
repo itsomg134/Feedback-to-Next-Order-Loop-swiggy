@@ -1,0 +1,163 @@
+{
+  "project": "MediFlow | Patient-Centered Clinical Handoff",
+  "version": "1.0.0",
+  "description": "Data collection schema for medical history intake, designed to capture facts, context, and trust while maintaining clinical review loops.",
+  
+  "metadata": {
+    "patient_id": "UUID-1234-5678-90AB",
+    "encounter_id": "ENC-2026-10-30-001",
+    "collection_timestamp": "2026-10-30T14:30:00Z",
+    "collection_channel": "patient_portal",
+    "consent_status": {
+      "data_sharing_agreed": true,
+      "withdrawal_allowed": true,
+      "consent_timestamp": "2026-10-30T14:25:00Z"
+    }
+  },
+
+  "workflow_control_points": {
+    "01_patient_story": {
+      "status": "completed",
+      "patient_reported_concern": "I have a persistent cough and fever for the past 3 days.",
+      "raw_text_input": "Started feeling chills on Monday, cough is dry but getting worse.",
+      "uncertainty_flags": {
+        "not_sure": false,
+        "prefer_not_to_answer": false
+      }
+    },
+    "02_adaptive_history": {
+      "status": "in_progress",
+      "domains_collected": ["symptoms", "medications", "allergies"],
+      "follow_up_questions_triggered": 2,
+      "adaptive_logic_used": "If symptom=dry_cough, ask about shortness_of_breath."
+    },
+    "03_patient_review": {
+      "status": "pending",
+      "corrections_made_by_patient": [],
+      "clarifications_needed": ["allergy_list"]
+    },
+    "04_clinical_summary": {
+      "status": "draft",
+      "summary_generated": false,
+      "clinician_verified": false,
+      "review_gate_passed": false
+    }
+  },
+
+  "clinical_facts": {
+    "symptoms": [
+      {
+        "symptom": "Persistent cough",
+        "duration": "3 days",
+        "severity": "moderate",
+        "patient_reported": true
+      },
+      {
+        "symptom": "Fever",
+        "duration": "3 days",
+        "severity": "high",
+        "patient_reported": true
+      }
+    ],
+    "conditions": [
+      {
+        "condition": "Hypertension",
+        "diagnosed_year": 2018,
+        "patient_reported": true
+      }
+    ],
+    "medications": [
+      {
+        "name": "Lisinopril",
+        "dosage": "10mg",
+        "frequency": "once daily",
+        "patient_reported": true
+      }
+    ],
+    "allergies": [
+      {
+        "allergen": "Penicillin",
+        "reaction": "rash",
+        "severity": "moderate",
+        "patient_reported": true
+      }
+    ],
+    "procedures": [
+      {
+        "procedure": "Appendectomy",
+        "year": 2010,
+        "patient_reported": true
+      }
+    ],
+    "family_history": [
+      {
+        "relation": "Father",
+        "condition": "Type 2 Diabetes",
+        "patient_reported": true
+      }
+    ]
+  },
+
+  "patient_context": {
+    "priorities": [
+      "I want to get back to work soon",
+      "I am worried about taking too many medications"
+    ],
+    "beliefs_and_barriers": [
+      "Prefers natural remedies first",
+      "Has difficulty affording medications"
+    ],
+    "what_has_changed": "Cough has become worse over the last 24 hours.",
+    "language_preference": "en",
+    "health_literacy_level": "intermediate",
+    "accessibility_needs": {
+      "large_text": true,
+      "screen_reader_compatible": true
+    }
+  },
+
+  "clinical_review_signals": {
+    "contradictions_flagged": [
+      {
+        "field": "Age",
+        "issue": "Patient age (28) vs. Condition (Hypertension typically older)",
+        "action_required": "clinician_review"
+      }
+    ],
+    "missing_critical_fields": [
+      "allergies" 
+    ],
+    "needs_follow_up": [
+      "Confirm if fever exceeds 102°F",
+      "Verify medication adherence for Lisinopril"
+    ],
+    "clinician_verified_information": {
+      "verified_by": "Dr. Smith",
+      "verification_timestamp": null,
+      "distinct_from_patient_reported": true
+    }
+  },
+
+  "data_provenance": {
+    "entered_by": "patient",
+    "edited_by": [],
+    "confirmed_by": [],
+    "audit_trail": [
+      {
+        "timestamp": "2026-10-30T14:30:00Z",
+        "action": "patient_created_record",
+        "actor": "patient"
+      }
+    ]
+  },
+
+  "quality_and_pilot_measures": {
+    "completion_rate": 0.75,
+    "correction_rate": 0.05,
+    "review_time_minutes": null,
+    "unresolved_data_issues": 2,
+    "minimum_necessary_check": "passed",
+    "data_retention_policy": "6 months post-encounter",
+    "withdrawal_pathway_clear": true
+  }
+}

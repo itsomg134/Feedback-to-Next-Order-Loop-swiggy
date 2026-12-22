@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback-to-Next-Order Loop · Swiggy Concept</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: #f8f9fc;
+      color: #1e1e2f;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      max-width: 1100px;
+      width: 100%;
+      background: white;
+      border-radius: 2.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 20px rgba(252, 128, 25, 0.1);
+      padding: 2rem 2rem 2.5rem;
+      border: 1px solid #f0f0f0;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .swiggy-badge {
+      background: #fc8019;
+      color: white;
+      font-weight: 700;
+      font-size: 1.6rem;
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      letter-spacing: -0.5px;
+      box-shadow: 0 6px 12px rgba(252, 128, 25, 0.25);
+    }
+
+    .logo-area h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1e1e2f;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-area h1 span {
+      color: #fc8019;
+    }
+
+    .campus-tag {
+      background: #eef2ff;
+      color: #1e1e2f;
+      padding: 0.4rem 1.2rem;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid #d9e0f0;
+    }
+
+    /* steps indicator */
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      background: #f4f6fb;
+      padding: 0.8rem 2rem;
+      border-radius: 4rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: #5e5e7a;
+    }
+
+    .step.active {
+      color: #fc8019;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .step.active::after {
+      content: '';
+      position: absolute;
+      bottom: -0.8rem;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: #fc8019;
+      border-radius: 3px;
+    }
+
+    /* main grid */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 800px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* order panel */
+    .order-panel {
+      background: #ffffff;
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      border: 1px solid #eaecf0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5e5e7a;
+    }
+
+    .section-label i {
+      font-size: 1.1rem;
+    }
+
+    .dish-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #fafafa;
+      padding: 0.9rem 1.2rem;
+      border-radius: 1.4rem;
+      border: 1px solid #f0f0f0;
+      transition: all 0.2s;
+    }
+
+    .dish-card.selected {
+      background: #fff4e8;
+      border-color: #fc8019;
+      box-shadow: 0 4px 12px rgba(252, 128, 25, 0.12);
+    }
+
+    .dish-emoji {
+      font-size: 2rem;
+      background: white;
+      width: 3.2rem;
+      height: 3.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1.2rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .dish-info {
+      flex: 1;
+    }
+
+    .dish-name {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .dish-desc {
+      font-size: 0.8rem;
+      color: #6b6b85;
+    }
+
+    .spice-tag {
+      font-size: 0.7rem;
+      background: #ffe4d6;
+      color: #b43b00;
+      padding: 0.1rem 0.6rem;
+      border-radius: 1rem;
+      display: inline-block;
+      margin-top: 0.3rem;
+      font-weight: 600;
+    }
+
+    .order-summary {
+      background: #f9f9fd;
+      border-radius: 1.4rem;
+      padding: 1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .total-row {
+      font-weight: 700;
+      border-top: 1px dashed #d0d4e0;
+      padding-top: 0.6rem;
+      margin-top: 0.4rem;
+      color: #1e1e2f;
+    }
+
+    .btn-primary {
+      background: #fc8019;
+      border: none;
+      border-radius: 2.5rem;
+      padding: 1rem 1.5rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 8px 18px rgba(252, 128, 25, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      margin-top: 0.4rem;
+    }
+
+    .btn-primary:hover {
+      background: #e06e0c;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid #d0d4e0;
+      border-radius: 2.5rem;
+      padding: 0.8rem 1.5rem;
+      font-weight: 600;
+      color: #3a3a5a;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: #fc8019;
+      color: #fc8019;
+    }
+
+    /* feedback panel */
+    .feedback-panel {
+      background: #ffffff;
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      border: 1px solid #eaecf0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chat-box {
+      background: #f7f8fc;
+      border-radius: 1.6rem;
+      padding: 1rem 1.2rem;
+      min-height: 100px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #2d2d44;
+      border: 1px solid #e4e7f0;
+      transition: border 0.2s;
+    }
+
+    .chat-box:focus {
+      outline: none;
+      border-color: #fc8019;
+    }
+
+    .chat-hint {
+      font-size: 0.8rem;
+      color: #8a8aa3;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.2rem;
+    }
+
+    .analysis-preview {
+      background: #f0f4ff;
+      border-radius: 1.4rem;
+      padding: 1rem 1.2rem;
+      font-size: 0.85rem;
+      border-left: 4px solid #4b7bec;
+    }
+
+    .analysis-preview strong {
+      color: #1e1e2f;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+
+    .tag {
+      background: white;
+      border-radius: 2rem;
+      padding: 0.2rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #2d2d44;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+      border: 1px solid #dde3f0;
+    }
+
+    .tag.positive { background: #e3f7e8; border-color: #96e6a1; color: #0b6e2e; }
+    .tag.complaint { background: #ffe9e9; border-color: #ffb3b3; color: #b02b2b; }
+    .tag.spice { background: #fff0e0; border-color: #ffc485; color: #b45f06; }
+
+    .suggestion-card {
+      background: #fff9f0;
+      border-radius: 1.4rem;
+      padding: 1.2rem;
+      border: 1px solid #fcd9b8;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .suggestion-emoji {
+      font-size: 2.2rem;
+    }
+
+    .suggestion-text h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+      color: #1e1e2f;
+    }
+
+    .suggestion-text p {
+      font-size: 0.85rem;
+      color: #6b6b85;
+    }
+
+    .gift-preview {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: #fef7e9;
+      border-radius: 1.4rem;
+      padding: 0.9rem 1.2rem;
+      border: 1px dashed #fc8019;
+      margin-top: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .gift-preview span:first-child {
+      font-size: 1.8rem;
+    }
+
+    .gift-note {
+      font-style: italic;
+      color: #a05c00;
+      font-weight: 500;
+      font-size: 0.85rem;
+    }
+
+    /* hidden gift badge */
+    .hidden-gift-badge {
+      background: #1e1e2f;
+      color: white;
+      border-radius: 2rem;
+      padding: 0.2rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      display: inline-block;
+      margin-left: 0.5rem;
+    }
+
+    /* responsive tweaks */
+    @media (max-width: 600px) {
+      .app-container { padding: 1.5rem; }
+      .steps { font-size: 0.7rem; padding: 0.6rem 0.8rem; }
+    }
+
+    /* mini demo state */
+    .demo-state {
+      background: #edf2ff;
+      border-radius: 2rem;
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: #1e3a8a;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #eef0f5;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="logo-area">
+        <div class="swiggy-badge">SWIGGY</div>
+        <h1>Feedback<span>→</span>Loop</h1>
+      </div>
+      <div class="campus-tag">🎓 IIIT Lucknow · Campus Pilot</div>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps">
+      <span class="step active">1. Order</span>
+      <span class="step">2. Feedback Chat</span>
+      <span class="step">3. Analysis</span>
+      <span class="step">4. Next Order + Gift</span>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard">
+
+      <!-- LEFT: Order Panel -->
+      <div class="order-panel">
+        <div class="section-label">
+          <span>🍽️</span> Daily Wish · Place your order
+        </div>
+
+        <!-- Dish 1 -->
+        <div class="dish-card selected">
+          <div class="dish-emoji">🍛</div>
+          <div class="dish-info">
+            <div class="dish-name">Butter Chicken (Spicy)</div>
+            <div class="dish-desc">Creamy tomato gravy · 2 pc</div>
+            <span class="spice-tag">🌶️🌶️🌶️ Medium-Hot</span>
+          </div>
+          <div style="font-weight:700;">₹220</div>
+        </div>
+
+        <!-- Dish 2 -->
+        <div class="dish-card">
+          <div class="dish-emoji">🍜</div>
+          <div class="dish-info">
+            <div class="dish-name">Chilli Garlic Noodles</div>
+            <div class="dish-desc">Wok tossed · veggies</div>
+            <span class="spice-tag">🌶️🌶️ Hot</span>
+          </div>
+          <div style="font-weight:700;">₹160</div>
+        </div>
+
+        <!-- Dish 3 -->
+        <div class="dish-card">
+          <div class="dish-emoji">🍮</div>
+          <div class="dish-info">
+            <div class="dish-name">Gulab Jamun (2 pc)</div>
+            <div class="dish-desc">Sweet dessert · warm</div>
+            <span class="spice-tag">🍬 Sweet</span>
+          </div>
+          <div style="font-weight:700;">₹80</div>
+        </div>
+
+        <!-- Order summary -->
+        <div class="order-summary">
+          <div class="summary-row">
+            <span>Item total</span>
+            <span>₹220</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery fee</span>
+            <span style="color:#fc8019; font-weight:600;">₹0 (Corridor Drop)</span>
+          </div>
+          <div class="summary-row total-row">
+            <span>Total</span>
+            <span>₹220</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="alert('Order placed! Your feedback chat will appear after delivery.')">
+          🛵 Place order · ₹220
+        </button>
+        <div style="font-size:0.75rem; color:#8a8aa3; text-align:center;">
+          UPI pre-auth ₹220 + ₹65 buffer · Cancel before cut-off
+        </div>
+      </div>
+
+      <!-- RIGHT: Feedback & Loop Panel -->
+      <div class="feedback-panel">
+        <div class="section-label">
+          <span>💬</span> Post-delivery feedback · One line is enough
+        </div>
+
+        <!-- Chat box with pre-filled example -->
+        <textarea class="chat-box" id="feedbackInput" rows="2" placeholder="Example: Your food is very delicious but my thought is it's very spicy — feels good though.">Your food is very delicious but my thought is it's very spicy — feels good though.</textarea>
+        <div class="chat-hint">
+          <span>Free text · no stars needed</span>
+          <span>⏎ Submit to analyze</span>
+        </div>
+
+        <!-- Analysis preview (mock NLP) -->
+        <div class="analysis-preview">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>🧠 NLP Analysis (live preview)</strong>
+            <span style="font-size:0.7rem; background:#d0dfff; padding:0.1rem 0.7rem; border-radius:1rem;">mock engine</span>
+          </div>
+          <div class="tag-row">
+            <span class="tag positive">😊 Sentiment: Positive</span>
+            <span class="tag complaint">⚠️ Complaint: Spice</span>
+            <span class="tag spice">🌶️ Tolerance: Low</span>
+            <span class="tag">🍛 Dish: Butter Chicken</span>
+          </div>
+          <div style="font-size:0.75rem; color:#5e5e7a; margin-top:0.5rem;">
+            Extracted: <em>"delicious" (praise), "very spicy" (complaint), "feels good though" (mixed-positive)</em>
+          </div>
+        </div>
+
+        <!-- Suggestion card -->
+        <div class="suggestion-card">
+          <div class="suggestion-emoji">🍲</div>
+          <div class="suggestion-text">
+            <h4>Next order suggestion</h4>
+            <p><strong>Mild Butter Paneer</strong> — less spicy, same creamy base. Customers with your taste profile loved it.</p>
+          </div>
+        </div>
+
+        <!-- Hidden gift preview -->
+        <div class="gift-preview">
+          <span>🍮</span>
+          <div>
+            <strong>Hidden gift in next bag</strong>
+            <span class="hidden-gift-badge">SURPRISE</span>
+            <div class="gift-note">"Something sweet to cool the spice 🌶️→🍮"</div>
+          </div>
+        </div>
+
+        <hr>
+
+        <button class="btn-secondary" onclick="alert('Next order flow: suggestion card + gift added automatically. This is a prototype.')">
+          ➡️ Preview next order with gift
+        </button>
+        <div style="font-size:0.75rem; color:#8a8aa3; text-align:center;">
+          Gift cost: ~₹20 · Not shown as line item · Discovered in bag
+        </div>
+      </div>
+    </div>
+
+    <!-- How it works footer -->
+    <div style="background:#f7f9fc; border-radius:1.8rem; padding:1rem 1.5rem; display:flex; gap:1.5rem; flex-wrap:wrap; justify-content:center; font-size:0.8rem; color:#3a3a5a;">
+      <span>✅ <strong>1</strong> Order placed</span>
+      <span>💬 <strong>2</strong> One-line feedback</span>
+      <span>🧠 <strong>3</strong> NLP extracts taste/spice</span>
+      <span>🍽️ <strong>4</strong> Suggestion + hidden gift</span>
+      <span>🔁 <strong>5</strong> Repeat order, better experience</span>
+    </div>
+
+  </div>
+
+  <!-- Small script to make textarea interactive (just a demo alert) -->
+  <script>
+    (function() {
+      const chatBox = document.getElementById('feedbackInput');
+      chatBox.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          alert('✅ Feedback submitted! NLP analysis complete.\nNext suggestion: Mild Butter Paneer\nHidden gift: Free Gulab Jamun 🍮');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
